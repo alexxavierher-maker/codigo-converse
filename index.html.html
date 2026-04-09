@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codigo de la converse xavier</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #fff;
+    }
+
+    .container {
+      width: min(90%, 700px);
+      text-align: center;
+      padding: 40px 24px;
+    }
+
+    h1 {
+      margin-bottom: 28px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .code-boxes {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .code-input {
+      width: 56px;
+      height: 64px;
+      border: 2px solid #666;
+      background: #111;
+      color: #fff;
+      text-align: center;
+      font-size: 1.6rem;
+      text-transform: uppercase;
+      border-radius: 10px;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .code-input:focus {
+      border-color: #fff;
+      box-shadow: 0 0 12px rgba(255,255,255,0.35);
+    }
+
+    .success {
+      border-color: #00ff7f !important;
+      box-shadow: 0 0 16px rgba(0, 255, 127, 0.8);
+      background: #032b16;
+    }
+
+    .error {
+      border-color: #ff3b3b !important;
+      box-shadow: 0 0 16px rgba(255, 59, 59, 0.8);
+      background: #2a0909;
+    }
+
+    .message {
+      min-height: 32px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+
+    .message.success-text {
+      color: #00ff7f;
+    }
+
+    .message.error-text {
+      color: #ff4d4d;
+    }
+
+    .hint {
+      margin-top: 18px;
+      color: #888;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Ingresa el codigo</h1>
+
+    <div class="code-boxes" id="codeBoxes">
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+      <input class="code-input" maxlength="1" inputmode="text" autocomplete="off" />
+    </div>
+
+    <div class="message" id="message"></div>
+    <div class="hint">Completa las 8 casillas (encuentra las pistas ocultas en el instituto) (solo coloca la primera letra de la respuesta ejemplo: "Killer" solo pon "K") </div>
+  </div>
+
+  <script>
+    const correctCode = "GSDDPOHS";
+    const inputs = document.querySelectorAll('.code-input');
+    const message = document.getElementById('message');
+
+    function clearStates() {
+      inputs.forEach(input => {
+        input.classList.remove('success', 'error');
+      });
+      message.classList.remove('success-text', 'error-text');
+      message.textContent = '';
+    }
+
+    function markSuccess() {
+      inputs.forEach(input => input.classList.add('success'));
+      message.textContent = 'Congratulations you have won';
+      message.classList.add('success-text');
+    }
+
+    function markError() {
+      inputs.forEach(input => input.classList.add('error'));
+      message.textContent = 'Error: incorrect code';
+      message.classList.add('error-text');
+    }
+
+    function getEnteredCode() {
+      return Array.from(inputs).map(input => input.value.toUpperCase()).join('');
+    }
+
+    function validateCode() {
+      const enteredCode = getEnteredCode();
+      const allFilled = enteredCode.length === correctCode.length && !enteredCode.includes('');
+
+      if (enteredCode.length < correctCode.length || Array.from(inputs).some(input => input.value === '')) {
+        clearStates();
+        return;
+      }
+
+      clearStates();
+
+      if (enteredCode === correctCode) {
+        markSuccess();
+      } else {
+        markError();
+      }
+    }
+
+    inputs.forEach((input, index) => {
+      input.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+
+        if (e.target.value && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+        }
+
+        validateCode();
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && !input.value && index > 0) {
+          inputs[index - 1].focus();
+        }
+      });
+
+      input.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData)
+          .getData('text')
+          .replace(/[^a-zA-Z0-9]/g, '')
+          .toUpperCase()
+          .slice(0, inputs.length);
+
+        pasted.split('').forEach((char, i) => {
+          if (inputs[i]) inputs[i].value = char;
+        });
+
+        const nextIndex = Math.min(pasted.length, inputs.length - 1);
+        inputs[nextIndex].focus();
+        validateCode();
+      });
+    });
+
+    inputs[0].focus();
+  </script>
+</body>
+</html>
